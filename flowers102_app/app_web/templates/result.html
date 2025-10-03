@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kết quả phân loại hoa</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="nav-container">
+      <div class="logo">🌸 Flower Classifier</div>
+      <nav>
+        <a href="{{ url_for('index') }}">Trang chủ</a>
+        <a href="{{ url_for('search') }}">Tìm kiếm</a>
+        <a href="{{ url_for('history') }}">Lịch sử</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card" style="margin-top:0">
+      <h1 class="text-gradient" style="margin:0">🌸 Kết quả phân loại ({{ algo_name }})</h1>
+    </div>
+
+    <div class="grid grid-cols-2">
+      <!-- Ảnh đã chọn -->
+      <div class="card">
+        <h2 class="card-title">📤 Ảnh bạn đã chọn</h2>
+        <img src="{{ uploaded_url }}" alt="Uploaded Flower" class="img-card" />
+      </div>
+
+      <!-- Dự đoán + Biểu đồ -->
+      <div class="card">
+        <h2 class="card-title">🔮 Xác suất lớp (top-5)</h2>
+        <ul>
+          {% for label, prob in predictions %}
+          <li><strong>{{ label }}</strong> — {{ '%.2f' % (prob*100) }}%</li>
+          {% endfor %}
+        </ul>
+
+        <div style="margin-top:16px">
+          <h2 class="card-title">📊 Biểu đồ xác suất</h2>
+          <canvas id="predChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Đặc điểm loài hoa (top-1) -->
+    <div class="card">
+      <h2 class="card-title">📖 Đặc điểm loài hoa (top-1)</h2>
+      <p>{{ flower_info }}</p>
+    </div>
+
+    <!-- Ảnh tương tự -->
+    <div class="card">
+      <h2 class="card-title">🖼️ Ảnh tương tự trong dataset</h2>
+      <p style="margin-top:-6px;color:#64748b">
+        Lưu ý: số % dưới đây là <b>độ tương đồng ảnh (cosine)</b>, không phải xác suất lớp.
+      </p>
+      <div class="grid grid-cols-3">
+        {% for s in similar %}
+        <div class="img-card">
+          <img src="{{ url_for('serve_dataset', filename=s.path) }}" alt="Similar Image" />
+          <!-- cosine x100; nếu muốn luôn trong [0,100], dùng ((s.score+1)/2)*100 -->
+          <p><b>{{ s.label }}</b> — {{ '%.2f' % (s.score * 100) }}% tương đồng</p>
+          {% if s.desc %}<p class="trait">{{ s.desc }}</p>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <a href="{{ url_for('index') }}" class="btn-secondary">⬅️ Quay lại</a>
+  </div>
+
+  <script>
+    // Dùng đúng thứ tự top-5 đã sort ở server
+    const preds  = {{ predictions|tojson }};
+    const labels = preds.map(p => p[0]);
+    const probs  = preds.map(p => (p[1] * 100).toFixed(2));
+
+    new Chart(document.getElementById('predChart'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Xác suất (%)',
+          data: probs,
+          backgroundColor: 'rgba(79,172,254,0.6)',
+          borderColor: 'rgba(79,172,254,1)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, max: 100 } }
+      }
+    });
+  </script>
+</body>
+</html>

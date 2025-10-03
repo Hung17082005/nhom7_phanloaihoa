@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>🌸 Flower Classifier - Oxford 102</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <header class="header">
+    <div class="nav-container">
+      <div class="logo">🌸 Flower Classifier</div>
+      <nav>
+        <a href="{{ url_for('index') }}">Trang chủ</a>
+        <a href="{{ url_for('search') }}">Tìm kiếm</a>
+        <a href="{{ url_for('history') }}">Lịch sử</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card" style="margin-top:0">
+      <h1 class="text-gradient" style="margin:0">Nhận diện & Phân loại hoa</h1>
+      <p style="margin-top:6px">Upload ảnh hoa, chọn thuật toán và xem kết quả kèm đặc điểm loài hoa.</p>
+    </div>
+
+    {% if not has_index %}
+    <div class="card" style="border-left: 4px solid #f59e0b;">
+      ⚠️ Chưa có index. Hãy chạy <b>scripts/build_index.py</b> trước khi dùng.
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <form method="POST" action="{{ url_for('predict') }}" enctype="multipart/form-data">
+        <label class="block mb-2 font-semibold">📤 Chọn hoặc kéo ảnh hoa:</label>
+
+        <!-- Drag & Drop Zone -->
+        <div id="drop-zone" class="drop-zone">
+          <p>🌸 Kéo & thả ảnh vào đây hoặc bấm để chọn</p>
+          <input id="file-input" type="file" name="image" accept="image/*" hidden required />
+        </div>
+
+        <!-- Preview -->
+        <div id="preview-container" class="preview hidden">
+          <p><b>Ảnh đã chọn:</b></p>
+          <img id="preview-img" src="" alt="Preview" />
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top:12px">
+          <div>
+            <label class="block mb-2 font-semibold">⚙️ Thuật toán:</label>
+            <select name="algo" class="select-input">
+              {% for key, name in algo_labels.items() %}
+              <option value="{{ key }}">{{ name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block mb-2 font-semibold">🔎 Ảnh tương tự (k):</label>
+            <input type="number" name="ksim" value="9" min="3" max="24" class="input-box" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top:12px">🚀 Phân loại ngay</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById("drop-zone");
+    const fileInput = document.getElementById("file-input");
+    const previewContainer = document.getElementById("preview-container");
+    const previewImg = document.getElementById("preview-img");
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    ["dragenter","dragover"].forEach(evt => dropZone.addEventListener(evt, e => {
+      e.preventDefault(); e.stopPropagation(); dropZone.classList.add("dragover");
+    }));
+    ["dragleave","drop"].forEach(evt => dropZone.addEventListener(evt, e => {
+      e.preventDefault(); e.stopPropagation(); dropZone.classList.remove("dragover");
+    }));
+    dropZone.addEventListener("drop", (e) => {
+      const dt = e.dataTransfer;
+      if (dt && dt.files && dt.files.length) {
+        fileInput.files = dt.files; showPreview(fileInput.files[0]);
+      }
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files.length) showPreview(fileInput.files[0]);
+    });
+    function showPreview(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = (e) => { previewImg.src = e.target.result; previewContainer.classList.remove("hidden"); };
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>

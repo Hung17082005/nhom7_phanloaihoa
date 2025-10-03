@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lịch sử phân loại</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <header class="header">
+    <div class="nav-container">
+      <div class="logo">🌸 Flower Classifier</div>
+      <nav>
+        <a href="{{ url_for('index') }}">Trang chủ</a>
+        <a href="{{ url_for('search') }}">Tìm kiếm</a>
+        <a href="{{ url_for('history') }}">Lịch sử</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1 class="text-gradient">📜 Lịch sử phân loại</h1>
+    <div class="card" style="overflow-x:auto;">
+      <table style="width:100%; border-collapse: collapse;">
+        <thead>
+          <tr style="text-align:left; border-bottom:1px solid #e2e8f0;">
+            <th style="padding:8px;">Ảnh</th>
+            <th style="padding:8px;">Kết quả</th>
+            <th style="padding:8px;">Xác suất</th>
+            <th style="padding:8px;">Thời gian</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f, label, prob, time in rows %}
+          <tr style="border-bottom:1px solid #f1f5f9;">
+            <td style="padding:8px;"><img src="{{ url_for('serve_upload', filename=f) }}" style="width:80px; border-radius:8px;"></td>
+            <td style="padding:8px;">{{ label }}</td>
+            <td style="padding:8px;">{{ '%.2f' % (prob*100) }}%</td>
+            <td style="padding:8px;">{{ time }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn-secondary">⬅️ Quay lại</a>
+  </div>
+</body>
+</html>
